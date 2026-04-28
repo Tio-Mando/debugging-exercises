@@ -238,6 +238,7 @@ Este proyecto es ideal para:
 78. ✅ **78-real-estate-agency** - Múltiples Errores Lógicos: 4 bugs en `getPricePerSqMeter` (operandos invertidos), `getDiscountPercentage` (denominador incorrecto), `getAverageSalePrice` (usa precio listado) y `getTopAgents` (orden ascendente) (Avanzado)
 79. ✅ **79-library-catalog** - Múltiples Errores: inicialización de copias, lógica de disponibilidad, estructura de préstamos, búsqueda insensible a mayúsculas, mensajes de error intercambiados, orden de popularidad y cálculo de estadísticas (Intermedio)
 80. ✅ **80-weather-tracker** - Múltiples Errores: conversiones de temperatura incorrectas, rango de fechas excluye límites, filtro por ciudad sensible a mayúsculas, promedio de humedad multiplicado, tendencias invertidas y normalización usa máximo en lugar de mínimo (Intermedio)
+81. ✅ **81-flight-booking** - Múltiples Errores: cargo de equipaje con suma en vez de multiplicación, peso total usa campo incorrecto, descuento aplicado directo sin restar, estado cancelado con typo, búsqueda de pasajeros en lista incorrecta, findById retorna undefined, mensajes de error intercambiados, ordenamiento y estadísticas incorrectos (Intermedio)
 
 ## 🔧 Solución de Problemas
 
