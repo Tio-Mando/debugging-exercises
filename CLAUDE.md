@@ -41,7 +41,7 @@ Tests use Jest (`describe`/`test`/`expect`). The test file imports `buggy-code.j
 3. **TDD order** — create files in this sequence:
    1. `test.js` first — define all expected behaviors (RED: tests will fail)
    2. `solution.js` — correct implementation that makes all tests pass (GREEN)
-   3. `buggy-code.js` — copy of solution with one intentional bug introduced; verify tests now fail
+   3. `buggy-code.js` — copy of solution with intentional bugs introduced (quantity specified per exercise; default: 5); verify tests now fail
    4. `README.md` — Scrum-format description
 4. README format: `**Tipo**` tag → `## Historia de Usuario` → `## Criterios de Aceptación` → `## Problema Reportado` → `## Archivos` → `## Cómo Verificar` → `## Nivel de Dificultad`. **No hints section.**
 5. Add the exercise to the main `README.md` under `## 📋 Current Exercises`
@@ -49,17 +49,11 @@ Tests use Jest (`describe`/`test`/`expect`). The test file imports `buggy-code.j
 
 ## Bug Design Rules
 
-- One primary bug per exercise
+- Number of bugs per exercise is specified at creation time; default is **5 bugs** if not specified
 - Realistic (something a developer might actually write)
 - Not trivially obvious, not obscure
 - Bug types: Logical Error, Runtime Error, Async Error, Syntax Error
 - **No spoilers in `buggy-code.js`**: no comments that reveal, describe, or hint at the bug (e.g. `// Bug:`, `// wrong`, `// Con el bug:`, `// Operandos intercambiados`, or any comment explaining what the mistake is). Students must find the error themselves. Comments that describe normal logic are fine; comments that explain why the code is wrong are not.
-
-## Exercise Numbering
-
-- 01–09: Beginner
-- 10–19: Intermediate
-- 20–29: Advanced
 
 ## QA Checklist Before Committing
 
