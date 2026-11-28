@@ -144,7 +144,7 @@ function filterWordsWithMinAnagrams(words, minAnagrams) {
   return words.filter((word) => {
     const key = sortLetters(word);
     const groupSize = familyMap.get(key).length;
-    const anagramCount = groupSize - 1;
+    const anagramCount = groupSize;
     return anagramCount > minAnagrams;
   });
 }
