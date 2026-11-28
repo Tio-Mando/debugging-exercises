@@ -236,6 +236,10 @@ Este proyecto es ideal para:
 76. ✅ **76-parking-lot-manager** - Error Lógico: `Math.floor` en lugar de `Math.ceil` al calcular horas de estacionamiento provoca tarifas incorrectas en estadías con horas parciales (Avanzado)
 77. ✅ **77-tournament-manager** - Error Lógico: una victoria suma 2 puntos en vez de 3, distorsionando la tabla de posiciones y todos los cálculos que dependen de ella (Avanzado)
 78. ✅ **78-real-estate-agency** - Múltiples Errores Lógicos: 4 bugs en `getPricePerSqMeter` (operandos invertidos), `getDiscountPercentage` (denominador incorrecto), `getAverageSalePrice` (usa precio listado) y `getTopAgents` (orden ascendente) (Avanzado)
+79. ✅ **79-library-catalog** - Múltiples Errores: inicialización de copias, lógica de disponibilidad, estructura de préstamos, búsqueda insensible a mayúsculas, mensajes de error intercambiados, orden de popularidad y cálculo de estadísticas (Intermedio)
+80. ✅ **80-weather-tracker** - Múltiples Errores: conversiones de temperatura incorrectas, rango de fechas excluye límites, filtro por ciudad sensible a mayúsculas, promedio de humedad multiplicado, tendencias invertidas y normalización usa máximo en lugar de mínimo (Intermedio)
+81. ✅ **81-flight-booking** - Múltiples Errores: cargo de equipaje con suma en vez de multiplicación, peso total usa campo incorrecto, descuento aplicado directo sin restar, estado cancelado con typo, búsqueda de pasajeros en lista incorrecta, findById retorna undefined, mensajes de error intercambiados, ordenamiento y estadísticas incorrectos (Intermedio)
+82. ✅ **82-quiz-game** - Múltiples Errores: isCorrect invertido, bonificación con factor 2 en vez de 1.5, addScore sobrescribe en vez de acumular, recordAttempt siempre cuenta como acierto, racha no se resetea a 0, hasStreak usa > 3, getAccuracy multiplica en vez de dividir, agrupación por questionId, filtro de bonus invertido, leaderboard ascendente, highestScore usa Math.min, getAverageAccuracy divide por preguntas, getHardestQuestion retorna la más fácil y getPlayerRank retorna puntaje (Intermedio)
 
 ## 🔧 Solución de Problemas
 
