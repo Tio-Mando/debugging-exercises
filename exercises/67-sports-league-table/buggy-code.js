@@ -63,8 +63,8 @@ function recordMatch(league, homeTeam, awayTeam, homeGoals, awayGoals) {
   league.push({
     team: awayTeam,
     opponent: homeTeam,
-    goalsFor: homeGoals,
-    goalsAgainst: awayGoals,
+    goalsFor: awayGoals,
+    goalsAgainst: homeGoals,
     result: awayResult,
   });
 }
