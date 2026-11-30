@@ -11,7 +11,7 @@ class Question {
   }
 
   isCorrect(answerIndex) {
-    return answerIndex !== this.correctIndex;
+    return answerIndex === this.correctIndex;
   }
 
   getCorrectAnswer() {
@@ -20,17 +20,20 @@ class Question {
 
   getPoints(isCorrect, hasStreak) {
     if (!isCorrect) return 0;
-    return hasStreak ? this.points * 2 : this.points;
+    return hasStreak ? this.points * 1.5 : this.points;
   }
 
   recordAttempt(correct) {
+    if (correct) {
+      this.timesCorrect += 1;
+    }
     this.timesAnswered += 1;
-    this.timesCorrect += 1;
+
   }
 
   getSuccessRate() {
     if (this.timesAnswered === 0) return 0;
-    return (this.timesAnswered / this.timesCorrect) * 100;
+    return (this.timesCorrect / this.timesAnswered) * 100;
   }
 
   getFiftyFiftyOptions() {
@@ -57,7 +60,7 @@ class Player {
   }
 
   addScore(points) {
-    this.score = points;
+    this.score += points;
   }
 
   recordAnswer(questionId, correct, pointsEarned, category) {
@@ -68,12 +71,12 @@ class Player {
         this.bestStreak = this.streak;
       }
     } else {
-      this.streak = 1;
+      this.streak = 0;
     }
   }
 
   hasStreak() {
-    return this.streak > 3;
+    return this.streak >= 3;
   }
 
   useLifeline(type) {
@@ -85,20 +88,20 @@ class Player {
   getAccuracy() {
     if (this.answers.length === 0) return 0;
     const correct = this.answers.filter(a => a.correct).length;
-    return (correct * this.answers.length) * 100;
+    return (correct / this.answers.length) * 100;
   }
 
   getAnswersByCategory() {
     return this.answers.reduce((acc, answer) => {
-      if (!acc[answer.questionId]) acc[answer.questionId] = [];
-      acc[answer.questionId].push(answer);
+      if (!acc[answer.category]) acc[answer.category] = [];
+      acc[answer.category].push(answer);
       return acc;
     }, {});
   }
 
   getBonusPoints(basePoints) {
     return this.answers
-      .filter(a => a.pointsEarned < basePoints)
+      .filter(a => a.pointsEarned > basePoints)
       .reduce((sum, a) => sum + a.pointsEarned, 0);
   }
 
@@ -120,6 +123,7 @@ class QuizGame {
   addQuestion(question) {
     const exists = this.questions.some(q => q.id === question.id);
     if (!exists) this.questions.push(question);
+    return { success: true }
   }
 
   addPlayer(player) {
@@ -187,14 +191,14 @@ class QuizGame {
 
   getLeaderboard() {
     return [...this.players]
-      .sort((a, b) => a.score - b.score)
+      .sort((a, b) => b.score - a.score)
       .map((player, index) => ({ position: index + 1, player, score: player.score }));
   }
 
   getPlayerRank(playerId) {
     const leaderboard = this.getLeaderboard();
     const entry = leaderboard.find(e => e.player.id === playerId);
-    return entry ? entry.score : null;
+    return entry ? entry.position : null;
   }
 
   getQuestionsByCategory(category) {
@@ -209,7 +213,7 @@ class QuizGame {
       : this.players.reduce((sum, p) => sum + p.score, 0) / totalPlayers;
     const highestScore = totalPlayers === 0
       ? 0
-      : Math.min(...this.players.map(p => p.score));
+      : Math.max(...this.players.map(p => p.score));
     return { totalQuestions, totalPlayers, averageScore, highestScore };
   }
 
@@ -227,17 +231,20 @@ class QuizGame {
   getAverageAccuracy() {
     if (this.players.length === 0) return 0;
     const total = this.players.reduce((sum, p) => sum + p.getAccuracy(), 0);
-    return total / this.questions.length;
+    return total / this.players.length;
   }
 
   getHardestQuestion() {
     const answered = this.questions.filter(q => q.timesAnswered > 0);
     if (answered.length === 0) return null;
     return answered.reduce((hardest, q) =>
-      q.getSuccessRate() > hardest.getSuccessRate() ? q : hardest,
+      q.getSuccessRate() > hardest.getSuccessRate() ? hardest : q,
       answered[0]
     );
   }
 }
 
 module.exports = { Question, Player, QuizGame };
+
+
+
