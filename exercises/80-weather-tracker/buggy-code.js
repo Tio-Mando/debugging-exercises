@@ -3,11 +3,11 @@ function createRecord(city, date, temperature, humidity, rainy = false) {
 }
 
 function celsiusToFahrenheit(celsius) {
-  return (celsius * 9) / 5 - 32;
+  return (celsius * 9) / 5 + 32;
 }
 
 function fahrenheitToCelsius(fahrenheit) {
-  return ((fahrenheit + 32) * 5) / 9;
+  return ((fahrenheit - 32) * 5) / 9;
 }
 
 function getAverage(records) {
@@ -27,15 +27,16 @@ function getMin(records) {
 function getRange(records) {
   const max = getMax(records).temperature;
   const min = getMin(records).temperature;
-  return min - max;
+  return max - min;
 }
 
 function filterByCity(records, city) {
-  return records.filter(r => r.city === city);
+  const b = city.toLowerCase()
+  return records.filter(r => r.city.toLowerCase() === b);
 }
 
 function filterByDateRange(records, startDate, endDate) {
-  return records.filter(r => r.date > startDate && r.date < endDate);
+  return records.filter(r => r.date >= startDate && r.date <= endDate);
 }
 
 function getHottestDay(records) {
@@ -69,7 +70,7 @@ function getCityStats(records, city) {
 function getHumidityAverage(records) {
   if (records.length === 0) return 0;
   const total = records.reduce((sum, r) => sum + r.humidity, 0);
-  return total * records.length;
+  return total / records.length;
 }
 
 function countRainyDays(records) {
@@ -80,8 +81,8 @@ function getTemperatureTrend(records) {
   if (records.length < 2) return 'stable';
   const first = records[0].temperature;
   const last = records[records.length - 1].temperature;
-  if (last > first) return 'falling';
-  if (last < first) return 'rising';
+  if (last < first) return 'falling';
+  if (last > first) return 'rising';
   return 'stable';
 }
 
@@ -129,7 +130,7 @@ function normalizeTemperatures(records) {
   if (range === 0) return records.map(r => ({ ...r, normalizedTemp: 0 }));
   return records.map(r => ({
     ...r,
-    normalizedTemp: (r.temperature - max) / range,
+    normalizedTemp: (r.temperature - min) / range,
   }));
 }
 
@@ -155,3 +156,12 @@ module.exports = {
   detectHeatwave,
   normalizeTemperatures,
 };
+
+    const records = [
+      createRecord('Madrid', '2024-07-01', 35, 60),
+      createRecord('Madrid', '2024-07-02', 42, 55),
+      createRecord('Madrid', '2024-07-03', 38, 58),
+    ];
+
+console.log(getHottestDay(records))
+console.log(getColdestDay(records))
