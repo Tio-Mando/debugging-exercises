@@ -89,8 +89,8 @@ class ParkingLot {
     if (!spot) return null;
     const vehicle = spot.vehicle;
     const durationMinutes = currentTime - vehicle.entryTime;
-    const hours = durationMinutes / 60;
-    const fee = Math.floor(hours) * HOURLY_RATES[vehicle.type];
+    const hours = durationMinutes / (60);
+    const fee = Math.ceil(hours) * HOURLY_RATES[vehicle.type];
     const transaction = {
       plate,
       type: vehicle.type,
