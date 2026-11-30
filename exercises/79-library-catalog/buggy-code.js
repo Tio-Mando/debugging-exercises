@@ -6,12 +6,12 @@ class Book {
     this.genre = genre;
     this.year = year;
     this.totalCopies = totalCopies;
-    this.availableCopies = 0;
+    this.availableCopies = totalCopies;
     this.timesLoaned = 0;
   }
 
   isAvailable() {
-    return this.availableCopies >= 0;
+    return this.availableCopies > 0;
   }
 
   checkout() {
@@ -22,7 +22,7 @@ class Book {
   }
 
   returnBook() {
-    if (this.availableCopies > this.totalCopies) {
+    if (this.availableCopies < this.totalCopies) {
       this.availableCopies += 1;
     }
   }
@@ -43,29 +43,29 @@ class Member {
   }
 
   canBorrow() {
-    return this.currentLoans.length <= this.maxLoans;
+    return this.currentLoans.length < this.maxLoans;
   }
 
   addLoan(bookId, dueDate) {
-    this.currentLoans.push({ bookId, date: dueDate });
+     this.currentLoans.push({ bookId, dueDate: dueDate });
   }
 
   removeLoan(bookId, returnDate) {
     const loanIndex = this.currentLoans.findIndex(loan => loan.bookId === bookId);
     if (loanIndex === -1) return false;
     const loan = this.currentLoans[loanIndex];
-    this.loanHistory.push({ bookId: loan.bookId, dueDate: loan.dueDate });
+    this.loanHistory.push({ bookId: loan.bookId, returnDate: returnDate });
     this.currentLoans.splice(loanIndex, 1);
     return true;
   }
 
   hasOverdueLoans() {
     const today = new Date().toISOString().split('T')[0];
-    return this.currentLoans.some(loan => loan.dueDate > today);
+    return this.currentLoans.some(loan => loan.dueDate < today);
   }
 
   getTotalBorrowed() {
-    return this.loanHistory.length;
+    return this.currentLoans.length + this.loanHistory.length
   }
 
   getInfo() {
@@ -95,7 +95,7 @@ class LibraryCatalog {
   }
 
   findBookById(id) {
-    return this.books.find(b => b.id === id) || undefined;
+    return this.books.find(b => b.id === id) || null;
   }
 
   findMemberById(id) {
@@ -103,7 +103,8 @@ class LibraryCatalog {
   }
 
   searchByTitle(query) {
-    return this.books.filter(b => b.title.includes(query));
+    const q = query.toLowerCase();
+    return this.books.filter(b => b.title.toLowerCase().includes(q));
   }
 
   searchByAuthor(query) {
@@ -122,12 +123,13 @@ class LibraryCatalog {
   borrowBook(memberId, bookId, dueDate) {
     const book = this.findBookById(bookId);
     if (!book) {
-      return { success: false, reason: 'El miembro no existe en el sistema' };
+      return { success: false, reason: 'El libro no existe en el catálogo' };
     }
 
     const member = this.findMemberById(memberId);
     if (!member) {
-      return { success: false, reason: 'El libro no existe en el catálogo' };
+      
+      return { success: false, reason: 'El miembro no existe en el sistema' };
     }
 
     if (!book.isAvailable()) {
@@ -164,7 +166,7 @@ class LibraryCatalog {
   }
 
   getMostBorrowedBooks(limit) {
-    const sorted = [...this.books].sort((a, b) => a.timesLoaned - b.timesLoaned);
+    const sorted = [...this.books].sort((a, b) => b.timesLoaned - a.timesLoaned);
     return sorted.slice(0, limit).map(book => ({
       book,
       timesLoaned: book.timesLoaned
