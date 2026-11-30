@@ -35,7 +35,7 @@ class Hotel {
       return null;
     }
 
-    const nights = (new Date(checkIn) - new Date(checkOut)) / (1000 * 60 * 60 * 24);
+    const nights = (new Date(checkOut) - new Date(checkIn)) / (1000 * 60 * 60 * 24);
     const totalCost = nights * room.pricePerNight;
 
     const booking = {
@@ -92,7 +92,7 @@ class Hotel {
   getMostExpensiveBooking() {
     const allBookings = this.rooms.flatMap(r => r.bookings);
     if (allBookings.length === 0) return null;
-    return allBookings.reduce((max, b) => (b.totalCost > max.totalCost ? b : max));
+    return allBookings.reduce((max, b) => (b.totalCost > max.totalCost ? b : max), allBookings[0]);
   }
 
   getBookingsByGuest(guestName) {
