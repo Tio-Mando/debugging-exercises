@@ -12,12 +12,12 @@ class Passenger {
     const limit = 23;
     const ratePerKg = 5;
     const extraKg = weight > limit ? weight - limit : 0;
-    const extraCharge = extraKg + ratePerKg;
+    const extraCharge = extraKg * ratePerKg;
     this.luggage.push({ weight, extraCharge });
   }
 
   getTotalLuggageWeight() {
-    return this.luggage.reduce((sum, l) => sum + l.extraCharge, 0);
+    return this.luggage.reduce((sum, l) => sum + (l.extraCharge + l.weight), 0);
   }
 
   getTotalExtraCharges() {
@@ -27,7 +27,7 @@ class Passenger {
   getDiscountRate() {
     const rates = {
       adulto: 0.1,
-      niño: 0.2,
+      niño: 0.25,
       'adulto mayor': 0.3,
     };
     return rates[this.type] || 0;
@@ -53,11 +53,12 @@ class Flight {
   }
 
   hasSeats() {
-    return this.availableSeats >= 0;
+    return this.availableSeats > 0;
   }
 
   addPassenger(passenger) {
-    if (this.hasSeats()) {
+    if (this.hasSeats() && !this.passengers.some(p => p.id === passenger.id)) {
+
       this.passengers.push(passenger);
       this.availableSeats -= 1;
     }
@@ -67,18 +68,18 @@ class Flight {
     const index = this.passengers.findIndex(p => p.id === passengerId);
     if (index === -1) return false;
     this.passengers.splice(index, 1);
-    this.availableSeats -= 1;
+    this.availableSeats += 1;
     return true;
   }
 
   getOccupancyRate() {
     const booked = this.totalSeats - this.availableSeats;
-    return booked / this.availableSeats;
+    return booked / this.totalSeats;
   }
 
   calculatePrice(passenger) {
     const discount = passenger.getDiscountRate();
-    return this.basePrice * discount;
+    return this.basePrice * (1 - discount);
   }
 
   getTotalRevenue() {
@@ -86,7 +87,7 @@ class Flight {
   }
 
   cancel() {
-    this.status = 'canceled';
+    this.status = 'cancelled';
   }
 
   getInfo() {
@@ -107,12 +108,12 @@ class BookingSystem {
   }
 
   addPassenger(passenger) {
-    const exists = this.flights.some(f => f.id === passenger.id);
+    const exists = this.passengers.some(f => f.id === passenger.id);
     if (!exists) this.passengers.push(passenger);
   }
 
   findFlightById(id) {
-    return this.flights.find(f => f.id === id) || undefined;
+    return this.flights.find(f => f.id === id) || null;
   }
 
   findPassengerById(id) {
@@ -122,12 +123,13 @@ class BookingSystem {
   bookFlight(passengerId, flightId) {
     const flight = this.findFlightById(flightId);
     if (!flight) {
-      return { success: false, reason: 'El pasajero no existe en el sistema' };
+      return { success: false, reason: 'El vuelo no existe en el sistema' };
+
     }
 
     const passenger = this.findPassengerById(passengerId);
     if (!passenger) {
-      return { success: false, reason: 'El vuelo no existe en el sistema' };
+      return { success: false, reason: 'El pasajero no existe en el sistema' };
     }
 
     if (flight.status === 'cancelled') {
@@ -161,6 +163,7 @@ class BookingSystem {
     }
 
     flight.removePassenger(passengerId);
+    flight.cancel()
     passenger.bookings.splice(bookingIndex, 1);
     return { success: true, message: `Reserva cancelada: ${passenger.name} del vuelo ${flightId}` };
   }
@@ -168,7 +171,7 @@ class BookingSystem {
   searchFlights(origin, destination) {
     return this.flights.filter(
       f => f.origin === origin && f.destination === destination && f.hasSeats()
-    );
+        && f.status === `scheduled`);
   }
 
   getFlightsByDate(date) {
@@ -177,7 +180,7 @@ class BookingSystem {
 
   getTopPassengers(limit) {
     return [...this.passengers]
-      .sort((a, b) => a.bookings.length - b.bookings.length)
+      .sort((a, b) => b.bookings.length - a.bookings.length)
       .slice(0, limit)
       .map(p => ({ passenger: p, totalBookings: p.bookings.length }));
   }
@@ -202,13 +205,14 @@ class BookingSystem {
   }
 
   getRouteStats() {
+    
     return this.flights.reduce((acc, flight) => {
       const route = `${flight.origin}-${flight.destination}`;
-      if (!acc[route]) {
+      if (!acc[route]  ) {
         acc[route] = { totalFlights: 0, totalPassengers: 0, totalRevenue: 0 };
       }
       acc[route].totalFlights += 1;
-      acc[route].totalPassengers += 1;
+      acc[route].totalPassengers += flight.passengers.length;
       acc[route].totalRevenue += flight.getTotalRevenue();
       return acc;
     }, {});
